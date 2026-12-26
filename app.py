@@ -121,6 +121,43 @@ right_column.plotly_chart(fig_department_spending, use_container_width=True)
 #             </style>
 #             """
 # st.markdown(hide_st_style, unsafe_allow_html=True)
+# --- SIDEBAR: ADD NEW EXPENSE FORM (v2) ---
+st.sidebar.markdown("---")
+with st.sidebar.expander("Add New Expense"):
+    with st.form("add_expense_form", clear_on_submit=True):
+        new_month = st.selectbox(
+            "Month:",
+            options=["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        )
+        new_department = st.selectbox(
+            "Department:",
+            options=df["Department"].unique()
+        )
+        new_budget = st.number_input("Budgeted Amount:", min_value=0, step=100)
+        new_spending = st.number_input("Actual Spending:", min_value=0, step=100)
+
+        submitted = st.form_submit_button("Save Entry")
+
+        if submitted:
+            new_variance = new_spending - new_budget
+            new_row = pd.DataFrame([{
+                "Month": new_month,
+                "Department": new_department,
+                "Budgeted Amount": int(new_budget),
+                "Actual Spending": int(new_spending),
+                "Variance": int(new_variance),
+            }])
+
+            updated_df = pd.concat([df, new_row], ignore_index=True)
+            updated_df.to_excel(
+                "Budget_Spending_Data.xlsx",
+                sheet_name="Budget_Spending_Data",
+                index=False
+            )
+
+            st.cache_data.clear()
+            st.success("Expense added!")
+            st.rerun()
 
 
 # Display the filtered DataFrame
